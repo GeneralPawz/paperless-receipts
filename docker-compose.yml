@@ -1,0 +1,19 @@
+# Example deployment. Never commit real secrets - pass them via the
+# environment or a .env file that stays untracked.
+services:
+  paperless-receipts:
+    image: paperless-receipts:1
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PAPERLESS_URL: "http://paperless:8000"
+      PAPERLESS_TOKEN: "${PAPERLESS_TOKEN}"
+      RECEIPT_TAG: "Beleg"
+      SUMMARY_FIELD: "Belegdaten"
+      WRITE_BACK: "true"
+      SYNC_INTERVAL_SECONDS: "900"
+      CURRENCY: "EUR"
+    volumes:
+      - ./data:/data

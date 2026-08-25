@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block body %}
+{% if missing %}<div class="banner"><b>Not configured.</b> Missing environment: {{ missing|join(', ') }}.</div>{% endif %}
+{% if sync.last_error %}<div class="banner"><b>Last sync failed:</b> {{ sync.last_error }}</div>{% endif %}
+<div class="cards">
+  <div class="card"><b>{{ stats.receipts }}</b><span class="muted">receipts</span></div>
+  <div class="card"><b>{{ stats["items"] }}</b><span class="muted">line items</span></div>
+  <div class="card"><b>{{ "%.2f"|format(stats.sum_total) }}</b><span class="muted">total captured</span></div>
+  <div class="card"><b>{{ "%.0f%%"|format(stats.avg_conf*100) }}</b><span class="muted">mean confidence</span></div>
+  <div class="card"><b>{{ stats.low_conf }}</b><span class="muted">need review</span></div>
+</div>
+<p>
+  <form class="inline" method="get" action="/">
+    <input type="text" name="q" value="{{ q }}" placeholder="merchant or title">
+    <button class="ghost" type="submit">Search</button>
+  </form>
+  <form class="inline" method="post" action="/sync"><button type="submit">Sync now</button></form>
+  <form class="inline" method="post" action="/sync"><input type="hidden" name="force" value="1"><button class="ghost" type="submit">Re-parse all</button></form>
+  <a class="pill" href="/?low=1">show low confidence</a>
+  <span class="muted">last sync: {{ sync.last or 'never' }}</span>
+</p>
+<div class="scroll"><table>
+<tr><th>Date</th><th>Merchant</th><th>Title</th><th class="num">Items</th><th class="num">Total</th><th>Confidence</th></tr>
+{% for r in rows %}
+<tr>
+  <td>{{ r.purchase_date or '—' }}</td>
+  <td>{{ r.merchant or '—' }}</td>
+  <td><a href="/receipt/{{ r.doc_id }}">{{ r.title }}</a></td>
+  <td class="num">{{ r.item_count }}</td>
+  <td class="num">{{ "%.2f"|format(r.total) if r.total is not none else '—' }}</td>
+  <td><span class="pill {{ 'hi' if r.confidence >= 0.6 else 'lo' }}">{{ "%.0f%%"|format(r.confidence*100) }}</span></td>
+</tr>
+{% else %}<tr><td colspan="6" class="muted">Nothing parsed yet — tag documents in Paperless and press “Sync now”.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

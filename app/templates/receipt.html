@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block body %}
+{% if not r %}<p class="muted">Unknown receipt.</p>{% else %}
+<h2 style="margin:0 0 4px">{{ r.title }}</h2>
+<p class="muted">
+  {{ r.merchant or 'unknown merchant' }} · {{ r.purchase_date or 'no date' }} ·
+  confidence <span class="pill {{ 'hi' if r.confidence >= 0.6 else 'lo' }}">{{ "%.0f%%"|format(r.confidence*100) }}</span>
+  {% if paperless %} · <a href="{{ paperless }}/documents/{{ r.doc_id }}/details" target="_blank" rel="noopener">open in Paperless &#8599;</a>{% endif %}
+</p>
+{% if r.notes %}<div class="banner">{{ r.notes }}</div>{% endif %}
+<div class="cards">
+  <div class="card"><b>{{ "%.2f"|format(r.total) if r.total is not none else '—' }}</b><span class="muted">receipt total</span></div>
+  <div class="card"><b>{{ "%.2f"|format(r.vat) if r.vat is not none else '—' }}</b><span class="muted">VAT</span></div>
+  <div class="card"><b>{{ items|length }}</b><span class="muted">line items</span></div>
+</div>
+<div class="scroll"><table>
+<tr><th class="num">Qty</th><th>Description</th><th class="num">Unit</th><th class="num">Total</th></tr>
+{% for i in items %}
+<tr><td class="num">{{ i.qty or '' }}</td>
+    <td><a href="/items?q={{ i.description }}">{{ i.description }}</a></td>
+    <td class="num">{{ "%.2f"|format(i.unit_price) if i.unit_price is not none else '' }}</td>
+    <td class="num">{{ "%.2f"|format(i.total_price) }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No line items recovered.</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

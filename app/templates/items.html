@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+<form class="inline" method="get" action="/items">
+  <input type="text" name="q" value="{{ q }}" placeholder="e.g. milch, tesa, kaffee">
+  <button type="submit">Price history</button>
+</form>
+{% if q %}
+  <h3>“{{ q }}” — {{ rows|length }} occurrence(s)</h3>
+  {{ chart|safe }}
+  <div class="scroll"><table>
+  <tr><th>Date</th><th>Merchant</th><th>Description</th><th class="num">Qty</th><th class="num">Price</th><th></th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.d }}</td><td>{{ r.merchant or '—' }}</td><td>{{ r.description }}</td>
+      <td class="num">{{ r.qty or '' }}</td>
+      <td class="num">{{ "%.2f"|format(r.unit_price or r.total_price) }}</td>
+      <td><a href="/receipt/{{ r.doc_id }}">receipt</a></td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No matches.</td></tr>{% endfor %}
+  </table></div>
+{% endif %}
+<h3>Most frequently bought</h3>
+<div class="scroll"><table>
+<tr><th>Item</th><th class="num">Times</th><th class="num">Min</th><th class="num">Avg</th><th class="num">Max</th></tr>
+{% for t in top %}
+<tr><td><a href="/items?q={{ t.norm }}">{{ t.example }}</a></td>
+    <td class="num">{{ t.n }}</td><td class="num">{{ "%.2f"|format(t.lo) }}</td>
+    <td class="num">{{ "%.2f"|format(t.avg) }}</td><td class="num">{{ "%.2f"|format(t.hi) }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Nothing yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

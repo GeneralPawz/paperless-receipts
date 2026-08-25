@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}paperless-receipts{% endblock %}</title>
+<style>
+ :root{--bg:#fbfbfd;--fg:#1a1c22;--mut:#6b7280;--line:#e3e5ea;--card:#fff;--acc:#2563eb;--warn:#b45309;--ok:#047857}
+ @media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8eaed;--mut:#9aa1ab;--line:#2a2e35;--card:#1b1e24;--acc:#60a5fa;--warn:#f59e0b;--ok:#34d399}}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+ header{border-bottom:1px solid var(--line);background:var(--card)}
+ .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+ nav{display:flex;gap:18px;align-items:center;padding:14px 0;flex-wrap:wrap}
+ nav a{color:var(--fg);text-decoration:none;font-weight:600}
+ nav a:hover{color:var(--acc)}
+ .brand{font-weight:800;letter-spacing:-.02em;margin-right:auto}
+ main{padding:24px 0 60px}
+ .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+ .card b{display:block;font-size:24px;letter-spacing:-.02em}
+ .muted{color:var(--mut);font-size:13px}
+ table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+ th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+ th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+ tr:last-child td{border-bottom:0}
+ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+ a{color:var(--acc)}
+ .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+ .lo{color:var(--warn);border-color:currentColor}
+ .hi{color:var(--ok);border-color:currentColor}
+ form.inline{display:inline-flex;gap:8px;align-items:center}
+ input[type=text]{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:220px}
+ button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+ button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+ .chart{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:14px 0}
+ .chart .line{fill:none;stroke:var(--acc);stroke-width:2}
+ .chart circle{fill:var(--acc)}
+ .chart .axis{stroke:var(--line)}
+ .chart .tick{fill:var(--mut);font-size:11px}
+ .banner{background:var(--card);border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:12px;margin-bottom:18px}
+ .scroll{overflow-x:auto}
+ pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px}
+</style></head><body>
+<header><div class="wrap"><nav>
+  <span class="brand">paperless&#8209;receipts</span>
+  <a href="/">Receipts</a><a href="/items">Items &amp; prices</a>
+  <a href="/export.csv">Export CSV</a>
+  {% if paperless %}<a href="{{ paperless }}" target="_blank" rel="noopener">Paperless &#8599;</a>{% endif %}
+</nav></div></header>
+<main><div class="wrap">{% block body %}{% endblock %}</div></main>
+</body></html>
